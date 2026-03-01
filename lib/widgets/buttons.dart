@@ -13,15 +13,19 @@ class BotonMenu extends StatelessWidget{
   });
    @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 250,
-      height: 70,
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: SizedBox(
+      width: double.infinity,
+      height: 89,
       child: ElevatedButton(onPressed: alPresionar, child: 
         Text(
           texto,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           )
       ),
+    ),
     );
+    
   }
 }
