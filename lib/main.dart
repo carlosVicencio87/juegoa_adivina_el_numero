@@ -1,3 +1,5 @@
+import 'package:app_pruebas_inicio/models/nivel_configuracion.dart';
+import 'package:app_pruebas_inicio/screens/game_screen.dart';
 import 'package:flutter/material.dart';
 import 'screens/splash_screen.dart';
 import 'screens/home_screen.dart';
@@ -21,9 +23,11 @@ class MyApp extends StatelessWidget {
       routes: {
         '/':(context)=> const SplashScreen(),
         '/home':(context)=> const HomeScreen(),
-        '/game':(context)=> const HomeScreen(),
-
-
+           '/game': (context) {
+      final config =
+          ModalRoute.of(context)!.settings.arguments as GameConfig;
+      return GameScreen(config: config);
+    },
       },
     );
   }
