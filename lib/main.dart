@@ -21,7 +21,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/':(context)=> const SplashScreen(),
         '/home':(context)=> const HomeScreen(),
-        // '/game':(context)=> const HomeScreen(),
+        '/game':(context)=> const HomeScreen(),
 
 
       },
