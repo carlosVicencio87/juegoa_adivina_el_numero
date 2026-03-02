@@ -45,20 +45,28 @@ class _GameScreenState extends State<GameScreen> {
                   color: Colors.white,
                 ),
               ),
+              const SizedBox(height: 10),
+             
 
+              Text(
+                "Intentos restantes: ",
+                style: const TextStyle(
+                  fontSize: 20,
+                  color: Colors.yellow,
+                ),
+              ),
               const SizedBox(height: 40),
-
-              /// 🔼🔽 Indicadores
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  /// Menor
+
+                  /// 🔽 MENOR
                   Container(
-                    width: 115,
-                    height: 115,
+                    width: 70,
+                    height: 70,
                     decoration: BoxDecoration(
                       color: colorMenor,
-                      borderRadius: BorderRadius.circular(34),
+                      borderRadius: BorderRadius.circular(30),
                     ),
                     child: const Center(
                       child: Text(
@@ -71,14 +79,41 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                   ),
- 
-                  /// Mayor
+
+                  const SizedBox(width: 20),
+
+                  /// 🔢 INPUT EN MEDIO
+                  SizedBox(
+                    width: 120,
+                    child: TextField(
+                      controller: controller,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Colors.white,
+                        hintText: "?",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 20),
+
+                  /// 🔼 MAYOR
                   Container(
-                    width: 115,
-                    height: 115,
+                    width: 70,
+                    height: 70,
                     decoration: BoxDecoration(
                       color: colorMayor,
-                      borderRadius: BorderRadius.circular(34),
+                      borderRadius: BorderRadius.circular(30),
                     ),
                     child: const Center(
                       child: Text(
@@ -91,24 +126,14 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                   ),
-
                 ],
               ),
 
               const SizedBox(height: 40),
 
-              /// 🔢 Input
-              TextField(
-                controller: controller,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  hintText: "Ingresa tu número",
-                ),
-              ),
+              
 
-              const SizedBox(height: 20),
+              
 
               BotonMenu(texto: 'PROBAR', alPresionar:(){
                   // Esto muestra el "Toast" (SnackBar) en la parte inferior
