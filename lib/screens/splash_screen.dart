@@ -17,7 +17,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void _cambioPantalla() {
     // Verificamos que el widget siga en pantalla antes de navegar
     if (mounted) {
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/game');
     }
   }
 

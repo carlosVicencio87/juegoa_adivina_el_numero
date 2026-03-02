@@ -1,156 +1,258 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:app_pruebas_inicio/models/nivel_configuracion.dart';
-import 'package:app_pruebas_inicio/widgets/buttons.dart';
+import 'package:app_pruebas_inicio/widgets/columna_numeros.dart';
+import 'package:app_pruebas_inicio/widgets/columna_historial.dart';
 
+import 'package:flutter/services.dart';
 class GameScreen extends StatefulWidget {
-  final GameConfig config;
-
-  const GameScreen({super.key, required this.config});
+  const GameScreen({super.key});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
+class Intento {
+  final int numero;
+  final TipoResultado tipo;
 
+  Intento(this.numero, this.tipo);
+}
+
+enum TipoResultado {
+  correcto,
+  mayor,   // debe subir
+  menor,   // debe bajar
+}
 class _GameScreenState extends State<GameScreen> {
 
-  Color colorMayor = Colors.grey;
-  Color colorMenor = Colors.grey;
+  /// 🎚 DIFICULTAD CONTROLADA POR SLIDER
+  double dificultad = 1;
+
+  int rangoMin = 1;
+  int rangoMax = 10;
+  int intentosRestantes = 5;
+
+  late int numeroSecreto;
 
   final TextEditingController controller = TextEditingController();
 
+  List<int> listaMenores = [];
+  List<int> listaMayores = [];
+  //List<int> historial = [];
+  List<Intento> historial = [];
+  @override
+  void initState() {
+    super.initState();
+    _configurarJuego();
+  }
+
+  void _configurarJuego() {
+    rangoMin = 1;  
+    setState(() {
+      switch (dificultad.toInt()) {
+        case 1:
+          rangoMax = 10;
+          intentosRestantes = 5;
+          break;
+        case 2:
+          rangoMax = 20;
+          intentosRestantes = 8;
+          break;
+        case 3:
+          rangoMax = 50;
+          intentosRestantes = 12;
+          break;
+        case 4:
+          rangoMax = 100;
+          intentosRestantes = 20;
+          break;
+      }
+
+      numeroSecreto =Random().nextInt(rangoMax - rangoMin + 1) + rangoMin;
+      print("Dificultad: $nombreDificultad");
+      print("Rango: $rangoMin - $rangoMax");
+      print("Intentos: $intentosRestantes");
+      print("Número secreto: $numeroSecreto");
+      listaMenores.clear();
+      listaMayores.clear();      
+    });
+  }
+
+ void _verificarNumero(int numero) {
+  if (intentosRestantes <= 0) return;
+
+  setState(() {
+    intentosRestantes--;
+    
+    print("Jugador ingresó: $numero");
+    print("Número secreto: $numeroSecreto");
+
+    if (numero < numeroSecreto) {
+      listaMayores.add(numero);
+      historial.add(Intento(numero, TipoResultado.mayor));
+      print("Resultado: Es menor");
+    } else if (numero > numeroSecreto) {
+      listaMenores.add(numero);
+      historial.add(Intento(numero, TipoResultado.menor));
+      print("Resultado: Es mayor");
+    } else {
+      historial.add(Intento(numero, TipoResultado.correcto));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("¡Numero adividado!")),
+      );
+
+      _configurarJuego();
+    }
+
+    print("Intentos restantes: $intentosRestantes");
+  });
+
+  controller.clear();
+}
+  String get nombreDificultad {
+    switch (dificultad.toInt()) {
+      case 1:
+        return "Fácil";
+      case 2:
+        return "Normal";
+      case 3:
+        return "Difícil";
+      case 4:
+        return "Extremo";
+      default:
+        return "";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-      backgroundColor: Colors.blueAccent,
+      backgroundColor: Colors.black87,
 
       appBar: AppBar(
-        title: Text("Dificultad: ${widget.config.nivel}"),
+        title: const Text("Adivina el Número"),
         centerTitle: true,
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child:   Column(
-            children: [
-              const SizedBox(height: 30),          
-              Text(
-                "Ingresa un número entre "
-                "${widget.config.rangoMin} y ${widget.config.rangoMax}",
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 10),
-             
+      body:
+       Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [            
+            
+            
+            /// INPUT + INTENTOS
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 150,
+                  child: TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: "Número",
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  onSubmitted: (value) {
+                    if (value.isEmpty) return;
 
-              Text(
-                "Intentos restantes: ",
-                style: const TextStyle(
-                  fontSize: 20,
-                  color: Colors.yellow,
+                    int? numero = int.tryParse(value);
+                    if (numero == null) return;
+
+                    if (numero >= rangoMin && numero <= rangoMax) {
+                      _verificarNumero(numero);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Número fuera de rango!")),
+                      );                      
+                    }
+                  },
+                ),),
+                
+                Container(
+                  margin: const EdgeInsets.only(left: 25),
+                  child: Text(
+                    "Intentos restantes:\n$intentosRestantes",
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            
+            /// COLUMNAS
+           Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 43),
+                child: Row(
+                  children: [
+
+                    Expanded(
+                      child: ColumnaNumeros(
+                        titulo: "Menor que",
+                        lista: listaMenores,
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    Expanded(
+                      child: ColumnaNumeros(
+                        titulo: "Mayor que",
+                        lista: listaMayores,
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                   Expanded(
+                      child: ColumnaHistorial(
+                        titulo: "Historial",
+                        lista: historial,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 40),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            ),
+            /// SLIDER DIFICULTAD
+            Flexible(child:Padding(padding: const EdgeInsets.only(top:25),
+              child:Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-
-                  /// 🔽 MENOR
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: colorMenor,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        "<",
-                        style: TextStyle(
-                          fontSize: 34,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                  Text(
+                    nombreDificultad,
+                    style: const TextStyle(color: Colors.white),
                   ),
-
-                  const SizedBox(width: 20),
-
-                  /// 🔢 INPUT EN MEDIO
-                  SizedBox(
-                    width: 120,
-                    child: TextField(
-                      controller: controller,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        hintText: "?",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(width: 20),
-
-                  /// 🔼 MAYOR
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      color: colorMayor,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        ">",
-                        style: TextStyle(
-                          fontSize: 34,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                  Slider(
+                    value: dificultad,
+                    min: 1,
+                    max: 4,
+                    divisions: 3,
+                    onChanged: (value) {
+                      dificultad = value;
+                      _configurarJuego();
+                    },
                   ),
                 ],
-              ),
-
-              const SizedBox(height: 40),
-
-              
-
-              
-
-              BotonMenu(texto: 'PROBAR', alPresionar:(){
-                  // Esto muestra el "Toast" (SnackBar) en la parte inferior
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Has seleccionado el nivel FÁCIL"),
-                      duration: Duration(seconds: 2),
-                      backgroundColor: Colors.blueAccent,
-                    ),
-                  );
-                },
-              ),
-            ],
-        ),
-        )
-      
-      ),
+              )                       
+            )
+            )
+          
+          ],
+            ),
+          ),
     );
   }
+
+  
 }

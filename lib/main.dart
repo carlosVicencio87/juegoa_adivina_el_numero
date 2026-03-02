@@ -23,11 +23,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/':(context)=> const SplashScreen(),
         '/home':(context)=> const HomeScreen(),
-           '/game': (context) {
-      final config =
-          ModalRoute.of(context)!.settings.arguments as GameConfig;
-      return GameScreen(config: config);
-    },
+           '/game': (context) => const GameScreen(),
       },
     );
   }
